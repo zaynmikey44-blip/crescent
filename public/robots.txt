@@ -1,0 +1,12 @@
+User-agent: *
+Allow: /
+Allow: /store
+Allow: /store/collection/
+Allow: /store/product/
+Disallow: /admin
+Disallow: /owner
+Disallow: /account
+Disallow: /payment/result
+Disallow: /api/
+
+Sitemap: https://crescentclub.ai.studio/sitemap.xml

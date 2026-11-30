@@ -1,0 +1,219 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@layer base {
+  :root {
+    --font-display: "Cormorant Garamond", Georgia, serif;
+    --font-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+    --font-mono: "Space Mono", ui-monospace, SFMono-Regular, monospace;
+    --crescent-red-primary: #b85c62;
+    --crescent-red-hover: #ce777c;
+    --crescent-red-light: #d99a9d;
+    --crescent-red-dark: #873d43;
+    --crescent-red-deep: #57282d;
+    --crescent-white: #ffffff;
+    --crescent-text-secondary: #bdbdbd;
+    --crescent-accent: #b85c62;
+    --crescent-accent-hover: #ce777c;
+    --crescent-panel-bg: rgba(7, 7, 9, 0.90);
+  }
+
+  html {
+    background-color: #050506;
+    color: #ffffff;
+    font-family: var(--font-sans);
+    scroll-behavior: smooth;
+  }
+
+  body {
+    background-color: #050506;
+    color: #ffffff;
+    overflow-x: hidden;
+  }
+
+  ::selection {
+    background-color: #873d43;
+    color: #ffffff;
+  }
+}
+
+.font-display {
+  font-family: var(--font-display);
+}
+
+.font-sans {
+  font-family: var(--font-sans);
+}
+
+.font-mono {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Seamless military-inspired B&W camouflage fabric tiling scaled per viewport */
+.crescent-camo-layer {
+  background-repeat: repeat;
+  background-position: top left;
+  background-size: 320px 320px;
+}
+
+@media (min-width: 768px) {
+  .crescent-camo-layer {
+    background-size: 480px 480px;
+  }
+}
+
+@media (min-width: 1280px) {
+  .crescent-camo-layer {
+    background-size: 560px 560px;
+  }
+}
+
+/* Subtle film grain overlay (desktop only to keep mobile compositor fast) */
+.crescent-grain {
+  pointer-events: none;
+}
+
+@media (min-width: 768px) {
+  .crescent-grain {
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 240 240' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.05'/%3E%3C/svg%3E");
+  }
+}
+
+/* Optical silver/white inversion for the transparent CRESCENT logo on black */
+.crescent-logo-silver {
+  filter: invert(1) brightness(1.22) contrast(1.18);
+}
+
+@keyframes crescent-turntable {
+  from {
+    transform: rotateY(0deg);
+  }
+  to {
+    transform: rotateY(360deg);
+  }
+}
+
+@keyframes crescent-float {
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-4px);
+  }
+}
+
+.crescent-spin-3d {
+  animation: crescent-turntable 11s linear infinite;
+  transform-style: preserve-3d;
+  will-change: transform;
+}
+
+.crescent-float-3d {
+  animation: crescent-float 6s ease-in-out infinite;
+  transform-style: preserve-3d;
+  will-change: transform;
+}
+
+@keyframes crescent-hero-slide {
+  from {
+    transform: translate3d(0, 10px, 0);
+  }
+  to {
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.crescent-hero-enter {
+  animation: crescent-hero-slide 0.55s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes crescent-order-toast-in {
+  from {
+    opacity: 0;
+    transform: translate3d(0, -12px, 0) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes crescent-order-row-arrival {
+  0% {
+    opacity: 0.45;
+    transform: translate3d(0, -8px, 0);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.crescent-order-toast-enter {
+  animation: crescent-order-toast-in 0.38s cubic-bezier(0.16, 1, 0.3, 1);
+  will-change: transform, opacity;
+}
+
+.crescent-new-order-row {
+  animation: crescent-order-row-arrival 0.45s cubic-bezier(0.16, 1, 0.3, 1);
+  will-change: transform, opacity;
+}
+
+/* Skip off-screen layout/paint for below-the-fold catalog cards */
+.crescent-card-lazy {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 340px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+@media print {
+  @page {
+    size: A4;
+    margin: 12mm;
+  }
+
+  html,
+  body {
+    background: #ffffff !important;
+    color: #111113 !important;
+    overflow: visible !important;
+    height: auto !important;
+  }
+
+  body.crescent-printing-receipt * {
+    visibility: hidden !important;
+  }
+
+  body.crescent-printing-receipt #crescent-print-receipt,
+  body.crescent-printing-receipt #crescent-print-receipt * {
+    visibility: visible !important;
+  }
+
+  body.crescent-printing-receipt #crescent-print-receipt {
+    position: absolute !important;
+    left: 0 !important;
+    top: 0 !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    box-shadow: none !important;
+    border: 1px solid #d4d4d8 !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+
+  body.crescent-printing-receipt .crescent-no-print {
+    display: none !important;
+  }
+}
+

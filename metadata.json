@@ -1,0 +1,8 @@
+{
+  "name": "CRESCENT — Underground Streetwear",
+  "description": "CRESCENT is an independent Casablanca streetwear house crafting reconstructed distressed denim, woodland camo underlays, weathered heritage jerseys, and calligraphic chrome graphics.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

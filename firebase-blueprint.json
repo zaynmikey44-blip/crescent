@@ -1,0 +1,367 @@
+{
+  "entities": {
+    "OrderTracking": {
+      "title": "OrderTracking",
+      "description": "Live order fulfillment tracking and order detail record queried directly from Firestore on the Customer Account page.",
+      "type": "object",
+      "properties": {
+        "orderId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Unique CRESCENT order identifier matching the Firestore document ID."
+        },
+        "orderNumber": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Human-readable order reference number (e.g. CR-229417-BE75)."
+        },
+        "customerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Firebase Auth UID of the customer who owns this order."
+        },
+        "customerName": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "customerEmail": {
+          "type": "string",
+          "maxLength": 180
+        },
+        "customerPhone": {
+          "type": "string",
+          "maxLength": 30
+        },
+        "shippingAddress": {
+          "type": "string",
+          "maxLength": 250
+        },
+        "shippingCity": {
+          "type": "string",
+          "maxLength": 100
+        },
+        "shippingCountry": {
+          "type": "string",
+          "maxLength": 100
+        },
+        "transactionRef": {
+          "type": "string",
+          "maxLength": 128,
+          "description": "Payment gateway transaction reference."
+        },
+        "subtotal": {
+          "type": "number"
+        },
+        "total": {
+          "type": "number"
+        },
+        "currency": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 5
+        },
+        "orderStatus": {
+          "type": "string",
+          "enum": ["awaiting_verification", "processing", "confirmed", "declined", "shipped", "delivered", "cancelled"],
+          "description": "Fulfillment stage displayed in the Customer Account Order Tracking view."
+        },
+        "paymentStatus": {
+          "type": "string",
+          "enum": ["pending", "paid", "failed", "refunded"],
+          "description": "Payment settlement state."
+        },
+        "trackingNote": {
+          "type": "string",
+          "maxLength": 240,
+          "description": "Optional carrier or studio fulfillment note."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when tracking was initialized."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of the latest status update."
+        }
+      },
+      "required": [
+        "orderId",
+        "orderNumber",
+        "customerId",
+        "customerName",
+        "customerEmail",
+        "customerPhone",
+        "shippingAddress",
+        "shippingCity",
+        "shippingCountry",
+        "transactionRef",
+        "subtotal",
+        "total",
+        "currency",
+        "orderStatus",
+        "paymentStatus",
+        "trackingNote",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "OrderTrackingItem": {
+      "title": "OrderTrackingItem",
+      "description": "Individual product line item stored in the order_tracking items subcollection.",
+      "type": "object",
+      "properties": {
+        "orderId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "customerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "productId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160
+        },
+        "price": {
+          "type": "number"
+        },
+        "size": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 16
+        },
+        "quantity": {
+          "type": "integer"
+        },
+        "frontImageUrl": {
+          "type": "string",
+          "maxLength": 500
+        }
+      },
+      "required": [
+        "orderId",
+        "customerId",
+        "productId",
+        "name",
+        "price",
+        "size",
+        "quantity",
+        "frontImageUrl"
+      ]
+    },
+    "AdminRole": {
+      "title": "AdminRole",
+      "description": "Admin role marker document for Firestore RBAC.",
+      "type": "object",
+      "properties": {
+        "email": {
+          "type": "string",
+          "format": "email",
+          "maxLength": 180
+        },
+        "role": {
+          "type": "string",
+          "enum": ["admin"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["email", "role", "createdAt"]
+    },
+    "UserDocument": {
+      "title": "UserDocument",
+      "description": "Authenticated customer user document storing profile metadata and saved Favorites product IDs.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Firebase Auth UID matching the document ID."
+        },
+        "email": {
+          "type": "string",
+          "maxLength": 180,
+          "description": "Authenticated customer email address."
+        },
+        "displayName": {
+          "type": "string",
+          "maxLength": 120,
+          "description": "Optional customer display name."
+        },
+        "favorites": {
+          "type": "array",
+          "maxItems": 50,
+          "description": "List of saved CRESCENT product IDs in the user's Favorites.",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100,
+            "pattern": "^[a-zA-Z0-9_\\-]+$"
+          }
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the user document was created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the user document or favorites list was last updated."
+        }
+      },
+      "required": ["uid", "email", "favorites", "createdAt", "updatedAt"]
+    },
+    "WaitlistEntry": {
+      "title": "WaitlistEntry",
+      "description": "Public Early Access email waitlist signup entry stored in Firestore.",
+      "type": "object",
+      "properties": {
+        "email": {
+          "type": "string",
+          "format": "email",
+          "minLength": 5,
+          "maxLength": 180,
+          "pattern": "^[a-z0-9._%+\\-]+@[a-z0-9.\\-]+\\.[a-z]{2,}$",
+          "description": "Lowercase subscriber email address."
+        },
+        "source": {
+          "type": "string",
+          "enum": ["Early Access"],
+          "description": "Signup origin page."
+        },
+        "status": {
+          "type": "string",
+          "enum": ["subscribed"],
+          "description": "Waitlist subscription status."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the email was added to the waitlist."
+        }
+      },
+      "required": ["email", "source", "status", "createdAt"]
+    },
+    "EarlyAccessCustomer": {
+      "title": "EarlyAccessCustomer",
+      "description": "Eligible customer registered before launch for scheduled Early Access password email delivery.",
+      "type": "object",
+      "properties": {
+        "email": {
+          "type": "string",
+          "format": "email",
+          "minLength": 5,
+          "maxLength": 180,
+          "pattern": "^[a-z0-9._%+\\-]+@[a-z0-9.\\-]+\\.[a-z]{2,}$",
+          "description": "Lowercase registered customer email address."
+        },
+        "eligible": {
+          "type": "boolean",
+          "description": "Whether this customer is eligible to receive the scheduled Early Access password."
+        },
+        "source": {
+          "type": "string",
+          "enum": ["Early Access"],
+          "description": "Registration source."
+        },
+        "deliveryStatus": {
+          "type": "string",
+          "enum": ["pending", "sent", "failed"],
+          "description": "Password email delivery state."
+        },
+        "sentAtIso": {
+          "type": "string",
+          "maxLength": 40,
+          "description": "ISO timestamp when the Early Access password email was sent."
+        },
+        "deliveryError": {
+          "type": "string",
+          "maxLength": 300,
+          "description": "Error detail if automated email delivery failed."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when customer registered."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when delivery status was last updated."
+        }
+      },
+      "required": [
+        "email",
+        "eligible",
+        "source",
+        "deliveryStatus",
+        "sentAtIso",
+        "deliveryError",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": {
+        "$ref": "#/entities/UserDocument"
+      },
+      "description": "Customer user documents containing their saved Favorites list."
+    },
+    "/order_tracking/{orderId}": {
+      "schema": {
+        "$ref": "#/entities/OrderTracking"
+      },
+      "description": "Live order tracking, shipping destination, and transaction reference documents."
+    },
+    "/order_tracking/{orderId}/items/{itemId}": {
+      "schema": {
+        "$ref": "#/entities/OrderTrackingItem"
+      },
+      "description": "Purchased product line items for each tracked order."
+    },
+    "/admins/{userId}": {
+      "schema": {
+        "$ref": "#/entities/AdminRole"
+      },
+      "description": "Administrator role allowlist documents."
+    },
+    "/waitlist/{entryId}": {
+      "schema": {
+        "$ref": "#/entities/WaitlistEntry"
+      },
+      "description": "Early Access release notification email waitlist keyed by lowercase email SHA-256 hash."
+    },
+    "/early_access_customers/{customerId}": {
+      "schema": {
+        "$ref": "#/entities/EarlyAccessCustomer"
+      },
+      "description": "Eligible Early Access customers keyed by lowercase email SHA-256 hash for scheduled password delivery."
+    }
+  }
+}

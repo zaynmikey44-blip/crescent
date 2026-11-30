@@ -1,0 +1,424 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isValidWaitlistId(id) {
+      return id is string && id.size() == 64 && id.matches('^[a-f0-9]{64}$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isAdmin() {
+      return isSignedIn() && (
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid)) ||
+        (request.auth.token.email == 'zaynmikey44@gmail.com' && request.auth.token.email_verified == true)
+      );
+    }
+
+    function isValidOrderStatus(status) {
+      return status is string && status in ['awaiting_verification', 'processing', 'confirmed', 'declined', 'shipped', 'delivered', 'cancelled'];
+    }
+
+    function isValidPaymentStatus(status) {
+      return status is string && status in ['pending', 'paid', 'failed', 'refunded'];
+    }
+
+    function isValidOrderTracking(data, orderId) {
+      return data.keys().hasAll([
+          'orderId',
+          'orderNumber',
+          'customerId',
+          'customerName',
+          'customerEmail',
+          'customerPhone',
+          'shippingAddress',
+          'shippingCity',
+          'shippingCountry',
+          'transactionRef',
+          'subtotal',
+          'total',
+          'currency',
+          'orderStatus',
+          'paymentStatus',
+          'trackingNote',
+          'createdAt',
+          'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'orderId',
+          'orderNumber',
+          'customerId',
+          'customerName',
+          'customerEmail',
+          'customerPhone',
+          'shippingAddress',
+          'shippingCity',
+          'shippingCountry',
+          'transactionRef',
+          'subtotal',
+          'total',
+          'currency',
+          'orderStatus',
+          'paymentStatus',
+          'trackingNote',
+          'createdAt',
+          'updatedAt'
+        ]) &&
+        data.orderId is string &&
+        data.orderId.size() >= 1 &&
+        data.orderId.size() <= 100 &&
+        data.orderId.matches('^[a-zA-Z0-9_\\-]+$') &&
+        data.orderId == orderId &&
+        data.orderNumber is string &&
+        data.orderNumber.size() >= 1 &&
+        data.orderNumber.size() <= 40 &&
+        data.orderNumber.matches('^[a-zA-Z0-9_\\-]+$') &&
+        data.customerId is string &&
+        data.customerId.size() >= 1 &&
+        data.customerId.size() <= 128 &&
+        data.customerId.matches('^[a-zA-Z0-9_\\-]+$') &&
+        data.customerName is string &&
+        data.customerName.size() <= 120 &&
+        data.customerEmail is string &&
+        data.customerEmail.size() <= 180 &&
+        data.customerPhone is string &&
+        data.customerPhone.size() <= 30 &&
+        data.shippingAddress is string &&
+        data.shippingAddress.size() <= 250 &&
+        data.shippingCity is string &&
+        data.shippingCity.size() <= 100 &&
+        data.shippingCountry is string &&
+        data.shippingCountry.size() <= 100 &&
+        data.transactionRef is string &&
+        data.transactionRef.size() <= 128 &&
+        (data.subtotal is int || data.subtotal is float) &&
+        data.subtotal >= 0 &&
+        (data.total is int || data.total is float) &&
+        data.total >= 0 &&
+        data.currency is string &&
+        data.currency.size() >= 3 &&
+        data.currency.size() <= 5 &&
+        isValidOrderStatus(data.orderStatus) &&
+        isValidPaymentStatus(data.paymentStatus) &&
+        data.trackingNote is string &&
+        data.trackingNote.size() <= 240 &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidOrderTrackingItem(data, orderId) {
+      return data.keys().hasAll([
+          'orderId',
+          'customerId',
+          'productId',
+          'name',
+          'price',
+          'size',
+          'quantity',
+          'frontImageUrl'
+        ]) &&
+        data.keys().hasOnly([
+          'orderId',
+          'customerId',
+          'productId',
+          'name',
+          'price',
+          'size',
+          'quantity',
+          'frontImageUrl'
+        ]) &&
+        data.orderId is string &&
+        data.orderId.size() >= 1 &&
+        data.orderId.size() <= 100 &&
+        data.orderId == orderId &&
+        data.customerId is string &&
+        data.customerId.size() >= 1 &&
+        data.customerId.size() <= 128 &&
+        data.customerId.matches('^[a-zA-Z0-9_\\-]+$') &&
+        data.productId is string &&
+        data.productId.size() >= 1 &&
+        data.productId.size() <= 100 &&
+        data.productId.matches('^[a-zA-Z0-9_\\-]+$') &&
+        data.name is string &&
+        data.name.size() >= 1 &&
+        data.name.size() <= 160 &&
+        (data.price is int || data.price is float) &&
+        data.price >= 0 &&
+        data.size is string &&
+        data.size.size() >= 1 &&
+        data.size.size() <= 16 &&
+        data.quantity is int &&
+        data.quantity >= 1 &&
+        data.quantity <= 20 &&
+        data.frontImageUrl is string &&
+        data.frontImageUrl.size() <= 500;
+    }
+
+    function isValidUserDocument(data, userId) {
+      return data.keys().hasAll(['uid', 'email', 'favorites', 'createdAt', 'updatedAt']) &&
+        data.keys().hasOnly(['uid', 'email', 'displayName', 'favorites', 'createdAt', 'updatedAt']) &&
+        data.uid is string &&
+        data.uid.size() >= 1 &&
+        data.uid.size() <= 128 &&
+        data.uid.matches('^[a-zA-Z0-9_\\-]+$') &&
+        data.uid == userId &&
+        data.uid == request.auth.uid &&
+        data.email is string &&
+        data.email.size() <= 180 &&
+        (!('displayName' in data) || (data.displayName is string && data.displayName.size() <= 120)) &&
+        data.favorites is list &&
+        data.favorites.size() <= 50 &&
+        (
+          data.favorites.size() == 0 ||
+          (
+            data.favorites[0] is string &&
+            data.favorites[0].size() >= 1 &&
+            data.favorites[0].size() <= 100 &&
+            data.favorites[0].matches('^[a-zA-Z0-9_\\-]+$')
+          )
+        ) &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidWaitlistEntry(data) {
+      return data.keys().hasAll(['email', 'source', 'status', 'createdAt']) &&
+        data.keys().hasOnly(['email', 'source', 'status', 'createdAt']) &&
+        data.email is string &&
+        data.email.size() >= 5 &&
+        data.email.size() <= 180 &&
+        data.email.matches('^[a-z0-9._%+\\-]+@[a-z0-9.\\-]+\\.[a-z]{2,}$') &&
+        data.source is string &&
+        data.source == 'Early Access' &&
+        data.status is string &&
+        data.status == 'subscribed' &&
+        data.createdAt is timestamp;
+    }
+
+    function isValidEarlyAccessCustomer(data) {
+      return data.keys().hasAll([
+          'email',
+          'eligible',
+          'source',
+          'deliveryStatus',
+          'sentAtIso',
+          'deliveryError',
+          'createdAt',
+          'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'email',
+          'eligible',
+          'source',
+          'deliveryStatus',
+          'sentAtIso',
+          'deliveryError',
+          'createdAt',
+          'updatedAt'
+        ]) &&
+        data.email is string &&
+        data.email.size() >= 5 &&
+        data.email.size() <= 180 &&
+        data.email.matches('^[a-z0-9._%+\\-]+@[a-z0-9.\\-]+\\.[a-z]{2,}$') &&
+        data.eligible is bool &&
+        data.source is string &&
+        data.source == 'Early Access' &&
+        data.deliveryStatus is string &&
+        data.deliveryStatus in ['pending', 'sent', 'failed'] &&
+        data.sentAtIso is string &&
+        data.sentAtIso.size() <= 40 &&
+        data.deliveryError is string &&
+        data.deliveryError.size() <= 300 &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    match /order_tracking/{orderId} {
+      allow get: if isSignedIn() && isValidId(orderId) && (isAdmin() || (resource != null && isOwner(existing().customerId)));
+      allow list: if isSignedIn() && (
+        (request.auth.token.email == 'zaynmikey44@gmail.com' && request.auth.token.email_verified == true) ||
+        existing().customerId == request.auth.uid
+      );
+      allow create: if isSignedIn() &&
+        isValidId(orderId) &&
+        isValidOrderTracking(incoming(), orderId) &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time && (
+          isAdmin() ||
+          (
+            isOwner(incoming().customerId) &&
+            isVerifiedUser() &&
+            incoming().orderStatus in ['processing', 'awaiting_verification'] &&
+            incoming().paymentStatus == 'pending' &&
+            incoming().transactionRef == '' &&
+            incoming().trackingNote == ''
+          )
+        );
+      allow update: if isSignedIn() &&
+        isValidId(orderId) &&
+        isValidOrderTracking(incoming(), orderId) &&
+        isAdmin() &&
+        ((existing().orderStatus != 'delivered' && existing().orderStatus != 'cancelled') || isAdmin()) &&
+        incoming().orderId == existing().orderId &&
+        incoming().orderNumber == existing().orderNumber &&
+        incoming().customerId == existing().customerId &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'customerName',
+          'customerEmail',
+          'customerPhone',
+          'shippingAddress',
+          'shippingCity',
+          'shippingCountry',
+          'transactionRef',
+          'subtotal',
+          'total',
+          'currency',
+          'orderStatus',
+          'paymentStatus',
+          'trackingNote',
+          'updatedAt'
+        ]);
+      allow delete: if false;
+
+      match /items/{itemId} {
+        allow get: if isSignedIn() &&
+          isValidId(orderId) &&
+          isValidId(itemId) &&
+          (
+            isAdmin() ||
+            (
+              exists(/databases/$(database)/documents/order_tracking/$(orderId)) &&
+              get(/databases/$(database)/documents/order_tracking/$(orderId)).data.customerId == request.auth.uid
+            )
+          );
+        allow list: if isSignedIn() && (
+          (request.auth.token.email == 'zaynmikey44@gmail.com' && request.auth.token.email_verified == true) ||
+          existing().customerId == request.auth.uid
+        );
+        allow create: if isSignedIn() &&
+          isValidId(orderId) &&
+          isValidId(itemId) &&
+          isValidOrderTrackingItem(incoming(), orderId) &&
+          exists(/databases/$(database)/documents/order_tracking/$(orderId)) && (
+            isAdmin() ||
+            (
+              isVerifiedUser() &&
+              incoming().customerId == request.auth.uid &&
+              get(/databases/$(database)/documents/order_tracking/$(orderId)).data.customerId == request.auth.uid
+            )
+          );
+        allow update: if isSignedIn() &&
+          isValidId(orderId) &&
+          isValidId(itemId) &&
+          isValidOrderTrackingItem(incoming(), orderId) &&
+          isAdmin() &&
+          incoming().orderId == existing().orderId &&
+          incoming().customerId == existing().customerId;
+        allow delete: if false;
+      }
+    }
+
+    match /users/{userId} {
+      allow get: if isSignedIn() && isValidId(userId) && (isOwner(userId) || isAdmin());
+      allow list: if false;
+      allow create: if isSignedIn() &&
+        isVerifiedUser() &&
+        isValidId(userId) &&
+        isOwner(userId) &&
+        isValidUserDocument(incoming(), userId) &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+      allow update: if isSignedIn() &&
+        isVerifiedUser() &&
+        isValidId(userId) &&
+        isOwner(userId) &&
+        isValidUserDocument(incoming(), userId) &&
+        incoming().uid == existing().uid &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'favorites',
+          'displayName',
+          'email',
+          'updatedAt'
+        ]);
+      allow delete: if false;
+    }
+
+    match /admins/{userId} {
+      allow get: if isSignedIn() && isValidId(userId) && (isOwner(userId) || isAdmin());
+      allow list: if false;
+      allow create, update, delete: if false;
+    }
+
+    match /waitlist/{entryId} {
+      allow get: if isAdmin() && isValidWaitlistId(entryId);
+      allow list: if isSignedIn() &&
+        request.auth.token.email == 'zaynmikey44@gmail.com' &&
+        request.auth.token.email_verified == true;
+      allow create: if isValidWaitlistId(entryId) &&
+        isValidWaitlistEntry(incoming()) &&
+        incoming().createdAt == request.time;
+      allow update: if false;
+      allow delete: if isAdmin() && isValidWaitlistId(entryId);
+    }
+
+    match /early_access_customers/{customerId} {
+      allow get: if isAdmin() && isValidWaitlistId(customerId);
+      allow list: if isSignedIn() &&
+        request.auth.token.email == 'zaynmikey44@gmail.com' &&
+        request.auth.token.email_verified == true;
+      allow create: if isValidWaitlistId(customerId) &&
+        isValidEarlyAccessCustomer(incoming()) &&
+        incoming().eligible == true &&
+        incoming().deliveryStatus == 'pending' &&
+        incoming().sentAtIso == '' &&
+        incoming().deliveryError == '' &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+      allow update: if isSignedIn() &&
+        isAdmin() &&
+        isValidWaitlistId(customerId) &&
+        isValidEarlyAccessCustomer(incoming()) &&
+        incoming().email == existing().email &&
+        incoming().source == existing().source &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'eligible',
+          'deliveryStatus',
+          'sentAtIso',
+          'deliveryError',
+          'updatedAt'
+        ]);
+      allow delete: if isAdmin() && isValidWaitlistId(customerId);
+    }
+  }
+}
