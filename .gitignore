@@ -1,8 +1,49 @@
+# Dependencies and build output
 node_modules/
-build/
 dist/
+build/
 coverage/
-.DS_Store
-*.log
-.env*
+
+# Local environment and Cloudflare development secrets
+.env
+.env.*
 !.env.example
+.dev.vars
+.dev.vars.*
+.wrangler/
+.cloudflare/
+
+# Firebase/service-account credentials and other private key material
+*service-account*.json
+*service_account*.json
+*-firebase-adminsdk-*.json
+firebase-adminsdk-*.json
+*.pem
+*.key
+*.p12
+*.pfx
+*.crt
+*.cer
+*.der
+
+# Temporary files, editor backups, and logs
+*.tmp
+*.temp
+*.swp
+*.swo
+*~
+*.log
+logs/
+
+# OS-generated files
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# Local development databases and uploads/cache generated from local data
+*.sqlite
+*.sqlite3
+*.db
+*.db-journal
+/data/.img-cache/
+/data/uploads/
